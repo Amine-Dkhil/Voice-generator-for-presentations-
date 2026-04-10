@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 
@@ -20,16 +21,22 @@ def resolve_default_model() -> str:
     2. Otherwise ``DEFAULT_GEMINI_MODEL`` when ``GEMINI_API_KEY`` or ``GOOGLE_API_KEY`` is set
        after loading dotenv.
     """
-    load_dotenv()
+    # override=True so project .env wins over a pre-set (possibly expired) GEMINI_API_KEY in the environment.
+    load_dotenv(Path.cwd() / ".env", override=True)
 
     override = os.environ.get("AWESOME_O_MODEL", "").strip()
     if override:
         return override
 
-    if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
+    key = (
+        os.environ.get("GEMINI_API_KEY")
+        or os.environ.get("GOOGLE_API_KEY")
+        or os.environ.get("REACT_APP_GEMINI_API_KEY")
+    )
+    if key:
         return DEFAULT_GEMINI_MODEL
 
     raise RuntimeError(
-        "No Gemini API key found. Put GEMINI_API_KEY in a .env file in the current working "
+        "No Gemini API key found. Put GEMINI_API_KEY (or GOOGLE_API_KEY) in a .env file in the current working "
         "directory (or export it), or set AWESOME_O_MODEL to a full provider id."
     )

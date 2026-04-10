@@ -15,3 +15,11 @@ tools/
 # Tools / editor
 .ruff_cache/
 *.sublime-workspace
+
+# Lecture pipeline outputs (keep JSON + empty dirs; omit large media)
+projects/**/slide_images/*
+!projects/**/slide_images/.gitkeep
+projects/**/audio/*
+!projects/**/audio/.gitkeep
+projects/**/*.mp4
+*.mp4
