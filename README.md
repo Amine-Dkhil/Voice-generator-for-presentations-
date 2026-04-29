@@ -30,26 +30,32 @@ pip install -r requirements.txt
 1) Put your files at repo root:
 
 - your presentation PDF (example: `MyDeck.pdf`)
-- a transcript text file to learn speaking style (example: `MyTranscript.txt`)
+- optional transcript (only if you want to override default tone profile)
 
 2) Add keys in `.env` (see `.env.example`)
 
 3) Run:
 
 ```bash
-python run_lecture_pipeline.py --pdf MyDeck.pdf --transcript MyTranscript.txt
+python run_lecture_pipeline.py --pdf MyDeck.pdf --target-minutes 8
 ```
 
-This uses Gemini narration + default Gemini TTS voice.
+This uses the built-in `awesome_o_style.json` tone profile + Gemini narration/TTS.
 
 ## Voice Modes
 
 ### A) No ElevenLabs key (default)
 
-Works out of the box with Gemini TTS (single voice):
+Works out of the box with Gemini TTS (single voice, Awesome-O tone profile):
 
 ```bash
-python run_lecture_pipeline.py --pdf MyDeck.pdf --transcript MyTranscript.txt
+python run_lecture_pipeline.py --pdf MyDeck.pdf --target-minutes 8
+```
+
+If you want to override the default tone, pass a transcript:
+
+```bash
+python run_lecture_pipeline.py --pdf MyDeck.pdf --transcript MyTranscript.txt --force-style
 ```
 
 ### B) ElevenLabs cloned/custom voices
@@ -63,7 +69,7 @@ Use one or more custom voices with per-slide assignment:
 Run:
 
 ```bash
-python run_lecture_pipeline.py --pdf MyDeck.pdf --transcript MyTranscript.txt --tts-cast voice_cast.json
+python run_lecture_pipeline.py --pdf MyDeck.pdf --target-minutes 8 --tts-cast voice_cast.json
 ```
 
 ## Speaker Handoffs (Team Presentation)
@@ -85,7 +91,7 @@ For multi-speaker narration guidance:
 2. Run with:
 
 ```bash
-python run_lecture_pipeline.py --pdf MyDeck.pdf --transcript MyTranscript.txt --team-presentation --speaker-plan speaker_plan.json --tts-cast voice_cast.json
+python run_lecture_pipeline.py --pdf MyDeck.pdf --target-minutes 8 --team-presentation --speaker-plan speaker_plan.json --tts-cast voice_cast.json
 ```
 
 This encourages smooth transitions ("now X will continue...") in script generation.

@@ -1,0 +1,22 @@
+{
+  "tone": "Conversational, energetic, and confident with clear teaching intent.",
+  "pacing": "Medium-fast with deliberate pauses before key points and concise recaps at transitions.",
+  "fillers_and_hedges": [
+    "so",
+    "right",
+    "let's",
+    "quickly"
+  ],
+  "framing_devices": "Use clear signposting, practical contrasts, and short setup->insight explanations to maintain momentum.",
+  "vocabulary_register": "Professional but approachable; business and product language with minimal jargon overload.",
+  "audience_interaction": "Directly address the audience with collaborative framing and action-oriented phrasing.",
+  "rhetorical_moves": [
+    "problem then solution",
+    "compare baseline vs improved approach",
+    "preview then deliver",
+    "bridge to next speaker or section"
+  ],
+  "humor_or_asides": "Light and subtle, mostly through warm phrasing rather than explicit jokes.",
+  "instructor_name_guess": null,
+  "delivery_notes_for_tts": "Speak naturally with dynamic emphasis and varied intonation. Avoid flat monotone delivery. Keep transitions smooth and engaging."
+}

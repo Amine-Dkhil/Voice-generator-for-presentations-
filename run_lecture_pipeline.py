@@ -50,8 +50,14 @@ def main() -> None:
     parser.add_argument(
         "--transcript",
         type=Path,
-        required=True,
-        help="Transcript/instructions text used to build style.json (required).",
+        default=None,
+        help="Optional transcript to regenerate style.json. If omitted, default Awesome-O style profile is used.",
+    )
+    parser.add_argument(
+        "--style-profile",
+        type=Path,
+        default=Path("awesome_o_style.json"),
+        help="Fallback style profile JSON (default: awesome_o_style.json). Used when --transcript is not provided.",
     )
     parser.add_argument(
         "--project",
@@ -126,14 +132,19 @@ def main() -> None:
             raise SystemExit(f"Speaker plan not found: {sp}")
         os.environ["LECTURE_SPEAKER_PLAN_JSON"] = sp.read_text(encoding="utf-8")
     pdf = (root / args.pdf).resolve() if not args.pdf.is_absolute() else args.pdf
-    transcript = (root / args.transcript).resolve() if not args.transcript.is_absolute() else args.transcript
+    transcript = None
+    if args.transcript is not None:
+        transcript = (root / args.transcript).resolve() if not args.transcript.is_absolute() else args.transcript
+    style_profile = (root / args.style_profile).resolve() if not args.style_profile.is_absolute() else args.style_profile
     # Assignment: style.json must live at repository root (single canonical path).
     style_out = (root / "style.json").resolve()
 
     if not pdf.is_file():
         raise SystemExit(f"PDF not found: {pdf}")
-    if not transcript.is_file():
+    if transcript is not None and not transcript.is_file():
         raise SystemExit(f"Transcript not found: {transcript}")
+    if not style_profile.is_file():
+        raise SystemExit(f"Style profile not found: {style_profile}")
 
     background_text = ""
     if args.background_pdf is not None:
@@ -145,8 +156,12 @@ def main() -> None:
 
     # 1) Style
     if args.force_style or not style_out.is_file():
-        print("Running style agent...")
-        run_style_agent(transcript, style_out)
+        if transcript is not None:
+            print("Running style agent from transcript...")
+            run_style_agent(transcript, style_out)
+        else:
+            print(f"Using fallback style profile: {style_profile.name}")
+            style_out.write_text(style_profile.read_text(encoding="utf-8"), encoding="utf-8")
     else:
         print(f"Using existing {style_out.name} (use --force-style to regenerate).")
     load_style(style_out)
