@@ -1,0 +1,9 @@
+Use this file as a speaking-style reference for narration generation.
+
+Write a few paragraphs in the voice you want the final presentation to sound like:
+- tone (formal, casual, energetic, etc.)
+- pacing (short punchy sentences or longer explanatory style)
+- audience style (direct, conversational, technical)
+
+Tip:
+- 500+ words usually gives better style consistency.

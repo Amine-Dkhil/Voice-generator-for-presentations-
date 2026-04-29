@@ -44,14 +44,14 @@ def main() -> None:
     parser.add_argument(
         "--pdf",
         type=Path,
-        default=Path("Lecture_17_AI_screenplays.pdf"),
-        help="Path to slide PDF (default: Lecture_17_AI_screenplays.pdf in cwd).",
+        required=True,
+        help="Path to slide PDF (required).",
     )
     parser.add_argument(
         "--transcript",
         type=Path,
-        default=Path("Transcript.txt"),
-        help="Lecture transcript for style.json (default: Transcript.txt).",
+        required=True,
+        help="Transcript/instructions text used to build style.json (required).",
     )
     parser.add_argument(
         "--project",
