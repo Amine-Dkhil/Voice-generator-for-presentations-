@@ -16,14 +16,23 @@ do not import outside topics. Include at least one concrete learning objective a
 """
 
 
-def run_premise_agent(slide_description_path: Path, premise_out: Path) -> LecturePremise:
+def run_premise_agent(
+    slide_description_path: Path,
+    premise_out: Path,
+    *,
+    background_context: str | None = None,
+) -> LecturePremise:
     doc = SlideDescriptionDocument.model_validate_json(slide_description_path.read_text(encoding="utf-8"))
     model = pydantic_ai_model_id()
     agent = Agent(model, system_prompt=PREMISE_SYSTEM, output_type=LecturePremise)
     payload = json.dumps(doc.model_dump(), indent=2, ensure_ascii=False)
-    result = agent.run_sync(
-        "Here is slide_description.json for one lecture deck. Produce premise.json content.\n\n" + payload
-    )
+    pre = "Here is slide_description.json for one lecture deck. Produce premise.json content.\n\n"
+    if background_context and background_context.strip():
+        pre += (
+            "=== Optional project background (slides are the ground truth; use background only to sharpen scope) ===\n"
+            f"{background_context.strip()}\n\n"
+        )
+    result = agent.run_sync(pre + payload)
     premise = result.output
     premise_out.write_text(
         json.dumps(premise.model_dump(), indent=2, ensure_ascii=False) + "\n",

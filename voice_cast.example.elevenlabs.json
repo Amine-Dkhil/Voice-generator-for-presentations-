@@ -1,0 +1,22 @@
+{
+  "provider": "elevenlabs",
+  "elevenlabs_model_id": "eleven_multilingual_v2",
+  "default_speaker": "kenza",
+  "speakers": {
+    "kenza": { "elevenlabs_voice_id": "PASTE_VOICE_ID_FROM_DASHBOARD" },
+    "amine": { "elevenlabs_voice_id": "PASTE_VOICE_ID" },
+    "anna": { "elevenlabs_voice_id": "PASTE_VOICE_ID" },
+    "paul": { "elevenlabs_voice_id": "PASTE_VOICE_ID" }
+  },
+  "slide_voice": {
+    "1": "kenza",
+    "2": "kenza",
+    "3": "amine",
+    "4": "anna",
+    "5": "paul",
+    "6": "kenza",
+    "7": "amine",
+    "8": "anna",
+    "9": "paul"
+  }
+}

@@ -25,6 +25,7 @@ def run_slide_descriptions(
     project_id: str,
     slide_paths: list[Path],
     out_json: Path,
+    background_context: str | None = None,
 ) -> SlideDescriptionDocument:
     if not slide_paths:
         raise ValueError("No slide images to describe.")
@@ -32,6 +33,13 @@ def run_slide_descriptions(
     agent = Agent(model, system_prompt=DESCRIBE_SYSTEM, output_type=SingleSlideDescription)
     prior: list[dict[str, object]] = []
     entries: list[SlideDescriptionEntry] = []
+
+    extra = ""
+    if background_context and background_context.strip():
+        extra = (
+            "\n\n=== Optional project background (not shown as slides; use only to align terms and claims) ===\n"
+            f"{background_context.strip()}\n"
+        )
 
     for idx, png in enumerate(slide_paths, start=1):
         image_bytes = png.read_bytes()
@@ -44,6 +52,7 @@ def run_slide_descriptions(
             "Here are ALL previous slide descriptions (empty list on slide 1). "
             "Use them for continuity; do not ignore them on later slides.\n"
             f"{prev_block}\n\n"
+            f"{extra}"
             "Describe ONLY the current slide image."
         )
         result = agent.run_sync([prompt, BinaryContent(data=image_bytes, media_type="image/png")])

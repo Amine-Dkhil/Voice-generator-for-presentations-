@@ -1,74 +1,115 @@
-# Awesome-O
+# Voice Generator For Presentations
 
-This repository implements the **lecture video pipeline** (PDF slides → narrated MP4) for the course homework. The **`awesome_o`** package is included because **`lecture_agents`** uses it for model configuration.
+Create a narrated MP4 from any slide PDF.
 
----
+Pipeline:
 
-## Lecture pipeline (PDF → `style.json` → agents → TTS → MP4)
+1. transcript -> `style.json`
+2. PDF -> slide images
+3. slide description / premise / arc / narration JSON
+4. per-slide audio (`slide_001.mp3`, ...)
+5. final MP4
 
-Implements the homework pipeline in order: **transcript → `style.json` (repo root)** → **`projects/project_YYYYMMDD_HHMMSS/`** → **rasterized PNGs** → **`slide_description.json`** (chained) → **`premise.json`** → **`arc.json`** → **`slide_description_narration.json`** → **`audio/slide_NNN.mp3`** → **`<PDF stem>.mp4` at the repo root** (same basename as the PDF, e.g. `Lecture_17_AI_screenplays.pdf` → `Lecture_17_AI_screenplays.mp4` next to the deck). The narration step re-reads `style.json`, `premise.json`, `arc.json`, and `slide_description.json` from disk **on every slide** so each model call matches the assignment inputs.
+The output video is written at repo root with the same basename as your PDF (for `Deck.pdf`, output is `Deck.mp4`).
 
-### Requirements
+## What You Need
 
-- **Python 3.11+**
-- **`GEMINI_API_KEY`** (or `GOOGLE_API_KEY`) in a **`.env`** file at the repo root (see `.env.example`).
-- **`ffmpeg`** on your `PATH` (`ffmpeg -version` should work). Required for video assembly and, if needed, MP3 encoding from raw TTS bytes.
-- **Network**: Gemini API for agents and TTS.
+- Python 3.11+
+- ffmpeg + ffprobe on PATH
+- Gemini API key for content generation (`GEMINI_API_KEY` or `GOOGLE_API_KEY`)
+- Optional ElevenLabs API key for cloned/custom voices (`ELEVENLABS_API_KEY`)
 
-### Install
-
-From the **repo root** (folder containing `requirements.txt`):
+Install:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Repo layout (lecture)
+## Quick Start (Any Presentation)
 
-| Path | Role |
-|------|------|
-| `Lecture_17_AI_screenplays.pdf` | Required slide deck for the assignment (repo root; graders run the default command). |
-| *(optional)* another `.pdf` in the repo root | Pass `--pdf` / `--transcript` so `style.json` matches that lecture’s voice. |
-| `Transcript.txt` | Instructor transcript for `style.json` (default `--transcript` input). |
-| `run_lecture_pipeline.py` | Entrypoint. |
-| `lecture_agents/` | Style, slide, premise, arc, narration agents; PDF rasterize; TTS; ffmpeg helpers. |
-| `style.json` | Generated at repo root from the transcript (informs narration). |
-| `projects/project_YYYYMMDD_HHMMSS/` | Per run: `premise.json`, `arc.json`, `slide_description.json`, `slide_description_narration.json`, `slide_images/`, `audio/`. |
-| `<same name as PDF>.mp4` | Written at **repo root** (not inside `projects/`), basename matches the PDF. |
+1) Put your files at repo root:
 
-Do **not** commit generated PNG, MP3, or MP4 files; they are listed in `.gitignore`. Committing **JSON** outputs from a run is fine for grading.
+- your presentation PDF (example: `MyDeck.pdf`)
+- a transcript text file to learn speaking style (example: `MyTranscript.txt`)
 
-### Run
+2) Add keys in `.env` (see `.env.example`)
 
-From the repo root:
+3) Run:
 
 ```bash
-python run_lecture_pipeline.py
+python run_lecture_pipeline.py --pdf MyDeck.pdf --transcript MyTranscript.txt
 ```
 
-Defaults: `--pdf Lecture_17_AI_screenplays.pdf`, `--transcript Transcript.txt`. The style profile is always written to **`style.json` at the repo root** (assignment layout). For another PDF, pass e.g. `--pdf YourDeck.pdf --transcript YourTranscript.txt`; **`style.json` should reflect the transcript you pass** so the narration matches the instructor’s voice for that run.
+This uses Gemini narration + default Gemini TTS voice.
 
-Useful flags:
+## Voice Modes
 
-| Flag | Meaning |
-|------|--------|
-| `--force-style` | Regenerate `style.json` even if it exists. |
-| `--project projects/project_YYYYMMDD_HHMMSS` | Resume an existing project (skips steps whose outputs already exist). |
-| `--skip-tts` | **Dev only:** stop after JSON (skips TTS and video; not the full homework pipeline). |
-| `--skip-video` | **Dev only:** skip final concat if MP3s already exist. |
+### A) No ElevenLabs key (default)
 
-Optional env vars (see `.env.example`): `AWESOME_O_MODEL` (pydantic-ai vision/text), `GEMINI_TTS_MODEL`, `GEMINI_TTS_VOICE` (Gemini preview TTS).
+Works out of the box with Gemini TTS (single voice):
 
-**Slide timing:** Each slide’s video length is set from the MP3 duration (`ffprobe`) with a small tail trim so the still does not sit on screen after the speech ends. Override the trim with **`LECTURE_VIDEO_TRIM_END_SEC`** (default `0.06` seconds). If probing or audio copy fails, the pipeline falls back to AAC encoding with `-shortest`.
+```bash
+python run_lecture_pipeline.py --pdf MyDeck.pdf --transcript MyTranscript.txt
+```
 
----
+### B) ElevenLabs cloned/custom voices
 
-## `awesome_o/` package
+Use one or more custom voices with per-slide assignment:
 
-The **`awesome_o`** Python package stays in this repo because **`lecture_agents`** imports **`awesome_o.model_settings`** (default Gemini model id from `.env`). The older screenplay CLI runners are **not** included in this homework tree; this submission is the **lecture pipeline** above.
+1. Set `ELEVENLABS_API_KEY` in `.env`
+2. Create `voice_cast.json` from `voice_cast.example.elevenlabs.json`
+3. Fill speaker voice IDs and slide mapping
 
----
+Run:
 
-## License / course use
+```bash
+python run_lecture_pipeline.py --pdf MyDeck.pdf --transcript MyTranscript.txt --tts-cast voice_cast.json
+```
 
-Built for MGT575 / class demos; adjust as needed for your syllabus.
+## Speaker Handoffs (Team Presentation)
+
+For multi-speaker narration guidance:
+
+1. Copy/create `speaker_plan.json`:
+
+```json
+{
+  "segments": [
+    { "speaker": "SpeakerA", "start": 1, "end": 3 },
+    { "speaker": "SpeakerB", "start": 4, "end": 7 },
+    { "speaker": "SpeakerC", "start": 8, "end": 10 }
+  ]
+}
+```
+
+2. Run with:
+
+```bash
+python run_lecture_pipeline.py --pdf MyDeck.pdf --transcript MyTranscript.txt --team-presentation --speaker-plan speaker_plan.json --tts-cast voice_cast.json
+```
+
+This encourages smooth transitions ("now X will continue...") in script generation.
+
+## Useful Flags
+
+- `--max-slides N`: process only first N pages
+- `--background-pdf FILE.pdf`: optional context PDF (not shown in video)
+- `--target-minutes 8`: target overall narration length
+- `--project projects/project_YYYYMMDD_HHMMSS`: resume existing project
+- `--skip-tts`: build JSON only
+- `--skip-video`: stop after generating audio
+
+## Included Templates
+
+- `voice_cast.example.gemini.json`
+- `voice_cast.example.elevenlabs.json`
+- `speaker_plan.json` (optional local config)
+
+Optional helper:
+
+- `elevenlabs_clone_samples.py` to create voice clones and print voice IDs.
+
+## Notes
+
+- Do not commit `.env`, generated media, or personal voice config files.
+- `style.json` controls the "Awesome-O-like" energy/pacing and is reused by TTS prompting.

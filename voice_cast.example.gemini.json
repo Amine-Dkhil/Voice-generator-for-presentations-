@@ -1,0 +1,22 @@
+{
+  "provider": "gemini",
+  "gemini_tts_model": "gemini-2.5-flash-preview-tts",
+  "default_speaker": "anna",
+  "speakers": {
+    "kenza": { "gemini_voice": "Kore" },
+    "amine": { "gemini_voice": "Puck" },
+    "anna": { "gemini_voice": "Zephyr" },
+    "paul": { "gemini_voice": "Charon" }
+  },
+  "slide_voice": {
+    "1": "kenza",
+    "2": "kenza",
+    "3": "amine",
+    "4": "anna",
+    "5": "paul",
+    "6": "kenza",
+    "7": "amine",
+    "8": "anna",
+    "9": "paul"
+  }
+}

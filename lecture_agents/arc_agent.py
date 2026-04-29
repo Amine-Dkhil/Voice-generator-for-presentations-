@@ -17,7 +17,13 @@ progresses from opening to close.
 """
 
 
-def run_arc_agent(premise_path: Path, slide_description_path: Path, arc_out: Path) -> LectureArc:
+def run_arc_agent(
+    premise_path: Path,
+    slide_description_path: Path,
+    arc_out: Path,
+    *,
+    background_context: str | None = None,
+) -> LectureArc:
     premise = LecturePremise.model_validate_json(premise_path.read_text(encoding="utf-8"))
     slides_doc = SlideDescriptionDocument.model_validate_json(slide_description_path.read_text(encoding="utf-8"))
     model = pydantic_ai_model_id()
@@ -26,8 +32,14 @@ def run_arc_agent(premise_path: Path, slide_description_path: Path, arc_out: Pat
         "premise": premise.model_dump(),
         "slide_description": slides_doc.model_dump(),
     }
+    head = "Use BOTH inputs below. The arc must be consistent with the premise and the slide content.\n\n"
+    if background_context and background_context.strip():
+        head += (
+            "=== Optional project background (slides are the ground truth) ===\n"
+            f"{background_context.strip()}\n\n"
+        )
     result = agent.run_sync(
-        "Use BOTH inputs below. The arc must be consistent with the premise and the slide content.\n\n"
+        head
         + json.dumps(bundle, indent=2, ensure_ascii=False)
     )
     arc = result.output

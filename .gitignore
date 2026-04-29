@@ -1,5 +1,7 @@
 # Environment (never commit secrets)
 .env
+voice_cast.json
+speaker_plan.json
 
 # Python
 __pycache__/

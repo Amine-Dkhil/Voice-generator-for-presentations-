@@ -12,6 +12,7 @@ from google.genai import types
 
 from lecture_agents.config import gemini_api_key
 from lecture_agents.models import SlideNarrationDocument
+from lecture_agents.tts_style_prefix import load_awesome_o_tts_prefix
 
 # Preview TTS model (Gemini API). Override with GEMINI_TTS_MODEL if Google renames it.
 DEFAULT_TTS_MODEL = "gemini-2.5-flash-preview-tts"
@@ -193,6 +194,7 @@ def synthesize_slide_audios(
     *,
     tts_model: str | None = None,
     voice_name: str | None = None,
+    style_json_path: Path | None = None,
 ) -> list[Path]:
     """
     Read slide_description_narration.json and write audio/slide_NNN.mp3.
@@ -210,8 +212,10 @@ def synthesize_slide_audios(
         if not text:
             raise RuntimeError(f"Empty narration for slide {slide.slide_index}")
 
+        prefix = load_awesome_o_tts_prefix(style_json_path)
         prompt = (
-            "Read the following lecture narration aloud verbatim as one continuous instructor voice. "
+            f"{prefix}"
+            "Read the following narration aloud verbatim as one continuous voice. "
             "Do not add meta commentary, do not apologize, and do not read slide numbers unless they appear in the script.\n\n"
             f"{text}"
         )
